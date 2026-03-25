@@ -1,53 +1,619 @@
-# 📊 Inventory Management System - Hướng Dẫn Test & Tài Liệu
+# 📊 HƯỚNG DẪN TEST CHI TIẾT - POSTMAN
 
-## I. GIỚI THIỆU HỆ THỐNG
+## 📋 YÊU CẦU BÀI TẬP & CHI TIẾT TEST
 
-### Mục Đích
-Xây dựng hệ thống quản lý kho hàng với các chức năng:
-- Tạo sản phẩm (tự động tạo inventory)
-- Quản lý tồn kho (thêm, xóa stock)
-- Đặt hàng (reservation)
-- Xác nhận bán (sold)
+### Model Inventory Yêu Cầu:
+```
+- product: ObjectID, ref: Product, required, unique
+- stock: number, min 0
+- reserved: number, min 0
+- soldCount: number, min 0
+```
 
-### Công Nghệ
-- **Backend:** Node.js + Express
-- **Database:** MongoDB
-- **ORM:** Mongoose
-- **API Testing:** Postman
+### Các Chức Năng Yêu Cầu:
+1. ✅ **Tạo Product → Tự động tạo Inventory**
+2. ✅ **Get all inventories** (join với Product)
+3. ✅ **Get inventory by ID** (join với Product)
+4. ✅ **Add_stock** - {product, quantity} tăng stock
+5. ✅ **Remove_stock** - {product, quantity} giảm stock
+6. ✅ **Reservation** - {product, quantity} giảm stock + tăng reserved
+7. ✅ **Sold** - {product, quantity} giảm reserved + tăng soldCount
 
 ---
 
-## II. CỘNG TRỢ KỸ THUẬT
+## 🚀 CÁCH CHẠY SERVER
 
-### Cửa Sổ Lỗi MongoDB
-```
-Nếu gặp lỗi: MongooseError - Cannot connect
-→ Kiểm tra:
-  1. MongoDB có khởi động không?
-  2. URI trong .env có đúng không?
-  3. Chuỗi kết nối: mongodb://localhost:27017/inventory_db
-```
-
-### Kiểm tra Port
+### 1. Cài Đặt Dependencies
 ```bash
-# Nếu cổng 5000 đang bận
-netstat -ano | findstr :5000
-taskkill /PID <PID> /F
-# Hoặc thay đổi PORT trong .env
+npm install
+```
+
+### 2. Khởi Động MongoDB
+**Windows:**
+```bash
+# Nếu đã cài MongoDB
+mongodb.exe
+# Hoặc khởi động service MongoDB nếu đã tạo
+```
+
+**Hoặc sử dụng MongoDB Atlas (Cloud):**
+- Cập nhật URL trong `.env`:
+```
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/inventory_db
+```
+
+### 3. Chạy Server
+```bash
+npm start
+# Hoặc npm run dev (với nodemon)
+```
+
+**Kết quả:**
+```
+✅ Server is running on port 5000
+✅ MongoDB connected successfully
 ```
 
 ---
 
-## III. HƯỚNG DẪN TEST POSTMAN
+## 📝 HƯỚNG DẪN TEST TỪNG ENDPOINT
 
-### Bước 1: Nhập Collection
+### **BASE URL:** `http://localhost:5000/api`
 
-1. Mở Postman
-2. **Workspace** → **Import**
-3. Chọn file `Postman_Collection.json`
-4. Hoặc tạo thủ công theo mô tả dưới
+---
 
-### Bước 2: Chuẩn Bị Dữ Liệu
+## 1️⃣ TEST: TẠO PRODUCT (Tự động tạo Inventory)
+
+**YÊU CẦU:** Mỗi khi tạo product thì sẽ tạo 1 inventory tương ứng
+
+### Step 1: Tạo Product mới
+
+**📌 Request:**
+- **Method:** `POST`
+- **URL:** `http://localhost:5000/api/products`
+- **Content-Type:** `application/json`
+
+**Request Body:**
+```json
+{
+  "name": "Laptop Dell XPS 13",
+  "description": "High performance laptop",
+  "price": 999.99,
+  "category": "Electronics"
+}
+```
+
+**✅ Expected Response (Status: 201):**
+```json
+{
+  "success": true,
+  "product": {
+    "_id": "507f1f77bcf86cd799439011",
+    "name": "Laptop Dell XPS 13",
+    "description": "High performance laptop",
+    "price": 999.99,
+    "category": "Electronics",
+    "createdAt": "2024-03-25T10:30:00Z"
+  }
+}
+```
+
+**💾 SAVE Product ID:** Copy `_id` để dùng ở các test tiếp theo
+```
+Product ID: 507f1f77bcf86cd799439011
+```
+
+### Step 2: Kiểm tra Inventory đã được tạo tự động
+
+**📌 Request:**
+- **Method:** `GET`
+- **URL:** `http://localhost:5000/api/inventories`
+
+**✅ Expected Response (Status: 200):**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "507f1f77bcf86cd799439012",
+      "product": {
+        "_id": "507f1f77bcf86cd799439011",
+        "name": "Laptop Dell XPS 13",
+        "price": 999.99
+      },
+      "stock": 0,
+      "reserved": 0,
+      "soldCount": 0,
+      "createdAt": "2024-03-25T10:30:01Z"
+    }
+  ]
+}
+```
+
+**✅ KIỂM TRA:**
+- `product._id` = Product ID vừa tạo
+- `stock` = 0 (ban đầu)
+- `reserved` = 0 (ban đầu)
+- `soldCount` = 0 (ban đầu)
+
+**💾 SAVE Inventory ID:** `507f1f77bcf86cd799439012`
+
+---
+
+## 2️⃣ TEST: GET ALL INVENTORIES (Join Product)
+
+**YÊU CẦU:** Get all, có join với product
+
+**📌 Request:**
+- **Method:** `GET`
+- **URL:** `http://localhost:5000/api/inventories`
+
+**✅ Expected Response (Status: 200):**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "507f1f77bcf86cd799439012",
+      "product": {
+        "_id": "507f1f77bcf86cd799439011",
+        "name": "Laptop Dell XPS 13",
+        "description": "High performance laptop",
+        "price": 999.99,
+        "category": "Electronics"
+      },
+      "stock": 0,
+      "reserved": 0,
+      "soldCount": 0,
+      "createdAt": "2024-03-25T10:30:01Z",
+      "updatedAt": "2024-03-25T10:30:01Z"
+    }
+  ]
+}
+```
+
+**✅ KIỂM TRA:**
+- Danh sách inventories được trả về
+- Mỗi inventory có **product object** được join
+- Các trường `stock`, `reserved`, `soldCount` có giá trị
+
+---
+
+## 3️⃣ TEST: GET INVENTORY BY ID (Join Product)
+
+**YÊU CẦU:** Get inventory by ID, có join với product
+
+**📌 Request:**
+- **Method:** `GET`
+- **URL:** `http://localhost:5000/api/inventories/507f1f77bcf86cd799439012`
+
+**✅ Expected Response (Status: 200):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "507f1f77bcf86cd799439012",
+    "product": {
+      "_id": "507f1f77bcf86cd799439011",
+      "name": "Laptop Dell XPS 13",
+      "description": "High performance laptop",
+      "price": 999.99,
+      "category": "Electronics"
+    },
+    "stock": 0,
+    "reserved": 0,
+    "soldCount": 0,
+    "createdAt": "2024-03-25T10:30:01Z",
+    "updatedAt": "2024-03-25T10:30:01Z"
+  }
+}
+```
+
+**✅ KIỂM TRA:**
+- Lấy được inventory theo ID
+- Product được join đầy đủ thông tin
+
+---
+
+## 4️⃣ TEST: ADD STOCK (Tăng Stock)
+
+**YÊU CẦU:** Add_stock {product, quantity} - tăng stock tương ứng với quantity
+
+**📌 Request:**
+- **Method:** `POST`
+- **URL:** `http://localhost:5000/api/inventories/add-stock`
+- **Content-Type:** `application/json`
+
+**Request Body:**
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 50
+}
+```
+
+**✅ Expected Response (Status: 200):**
+```json
+{
+  "success": true,
+  "message": "Stock added successfully",
+  "data": {
+    "_id": "507f1f77bcf86cd799439012",
+    "product": "507f1f77bcf86cd799439011",
+    "stock": 50,
+    "reserved": 0,
+    "soldCount": 0,
+    "updatedAt": "2024-03-25T10:35:00Z"
+  }
+}
+```
+
+**✅ KIỂM TRA:**
+- `stock` tăng từ 0 → 50
+- `reserved` vẫn là 0
+- `soldCount` vẫn là 0
+
+### Test Add Stock Thêm Lần Nữa
+
+**Request Body:**
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 30
+}
+```
+
+**✅ Expected Response:**
+```json
+{
+  "success": true,
+  "message": "Stock added successfully",
+  "data": {
+    "stock": 80,
+    "reserved": 0,
+    "soldCount": 0
+  }
+}
+```
+
+**✅ KIỂM TRA:**
+- `stock` tăng từ 50 → 80 (50 + 30)
+
+---
+
+## 5️⃣ TEST: REMOVE STOCK (Giảm Stock)
+
+**YÊU CẦU:** Remove_stock {product, quantity} - giảm stock tương ứng với quantity
+
+**📌 Request:**
+- **Method:** `POST`
+- **URL:** `http://localhost:5000/api/inventories/remove-stock`
+- **Content-Type:** `application/json`
+
+**Request Body:**
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 20
+}
+```
+
+**✅ Expected Response (Status: 200):**
+```json
+{
+  "success": true,
+  "message": "Stock removed successfully",
+  "data": {
+    "_id": "507f1f77bcf86cd799439012",
+    "product": "507f1f77bcf86cd799439011",
+    "stock": 60,
+    "reserved": 0,
+    "soldCount": 0,
+    "updatedAt": "2024-03-25T10:40:00Z"
+  }
+}
+```
+
+**✅ KIỂM TRA:**
+- `stock` giảm từ 80 → 60 (80 - 20)
+- `reserved` vẫn là 0
+- `soldCount` vẫn là 0
+
+### Test Lỗi: Remove Stock Quá Nhiều
+
+**Request Body (xóa 70, nhưng chỉ có 60):**
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 70
+}
+```
+
+**✅ Expected Response (Status: 400):**
+```json
+{
+  "success": false,
+  "message": "Insufficient stock. Available: 60, Requested: 70"
+}
+```
+
+**✅ KIỂM TRA:**
+- Hệ thống không cho xóa quá số lượng có sẵn
+
+---
+
+## 6️⃣ TEST: RESERVATION (Đặt Hàng - Giảm Stock + Tăng Reserved)
+
+**YÊU CẦU:** Reservation {product, quantity} - giảm stock + tăng reserved tương ứng với quantity
+
+**Trạng Thái Hiện Tại:**
+- `stock` = 60
+- `reserved` = 0
+
+**📌 Request:**
+- **Method:** `POST`
+- **URL:** `http://localhost:5000/api/inventories/reservation`
+- **Content-Type:** `application/json`
+
+**Request Body:**
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 15
+}
+```
+
+**✅ Expected Response (Status: 200):**
+```json
+{
+  "success": true,
+  "message": "Reservation successful",
+  "data": {
+    "_id": "507f1f77bcf86cd799439012",
+    "product": "507f1f77bcf86cd799439011",
+    "stock": 45,
+    "reserved": 15,
+    "soldCount": 0,
+    "updatedAt": "2024-03-25T10:45:00Z"
+  }
+}
+```
+
+**✅ KIỂM TRA:**
+- `stock` giảm từ 60 → 45 (60 - 15)
+- `reserved` tăng từ 0 → 15 (0 + 15)
+- `soldCount` vẫn là 0
+
+### Test Reservation Thêm Lần Nữa
+
+**Request Body:**
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 10
+}
+```
+
+**✅ Expected Response:**
+```json
+{
+  "success": true,
+  "message": "Reservation successful",
+  "data": {
+    "stock": 35,
+    "reserved": 25,
+    "soldCount": 0
+  }
+}
+```
+
+**✅ KIỂM TRA:**
+- `stock` giảm từ 45 → 35 (45 - 10)
+- `reserved` tăng từ 15 → 25 (15 + 10)
+
+### Test Lỗi: Reservation Quá Stock
+
+**Request Body (đặt 50, nhưng chỉ có 35):**
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 50
+}
+```
+
+**✅ Expected Response (Status: 400):**
+```json
+{
+  "success": false,
+  "message": "Insufficient stock. Available: 35, Requested: 50"
+}
+```
+
+---
+
+## 7️⃣ TEST: SOLD (Xác Nhận Bán - Giảm Reserved + Tăng SoldCount)
+
+**YÊU CẦU:** Sold {product, quantity} - giảm reserved + tăng soldCount tương ứng với quantity
+
+**Trạng Thái Hiện Tại:**
+- `stock` = 35
+- `reserved` = 25
+- `soldCount` = 0
+
+**📌 Request:**
+- **Method:** `POST`
+- **URL:** `http://localhost:5000/api/inventories/sold`
+- **Content-Type:** `application/json`
+
+**Request Body:**
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 10
+}
+```
+
+**✅ Expected Response (Status: 200):**
+```json
+{
+  "success": true,
+  "message": "Sale recorded successfully",
+  "data": {
+    "_id": "507f1f77bcf86cd799439012",
+    "product": "507f1f77bcf86cd799439011",
+    "stock": 35,
+    "reserved": 15,
+    "soldCount": 10,
+    "updatedAt": "2024-03-25T10:50:00Z"
+  }
+}
+```
+
+**✅ KIỂM TRA:**
+- `stock` vẫn là 35 (không thay đổi)
+- `reserved` giảm từ 25 → 15 (25 - 10)
+- `soldCount` tăng từ 0 → 10 (0 + 10)
+
+### Test Sold Thêm Lần Nữa
+
+**Request Body:**
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 5
+}
+```
+
+**✅ Expected Response:**
+```json
+{
+  "success": true,
+  "message": "Sale recorded successfully",
+  "data": {
+    "stock": 35,
+    "reserved": 10,
+    "soldCount": 15
+  }
+}
+```
+
+**✅ KIỂM TRA:**
+- `stock` vẫn là 35
+- `reserved` giảm từ 15 → 10 (15 - 5)
+- `soldCount` tăng từ 10 → 15 (10 + 5)
+
+### Test Lỗi: Sold Quá Reserved
+
+**Request Body (bán 20, nhưng chỉ có 10 reserved):**
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 20
+}
+```
+
+**✅ Expected Response (Status: 400):**
+```json
+{
+  "success": true,
+  "message": "Insufficient reserved quantity. Available: 10, Requested: 20"
+}
+```
+
+---
+
+## 📊 BẢNG TÓM TẮT TRẠNG THÁI SAU TOÀN BỘ TEST
+
+| Bước | Hành Động | Stock | Reserved | SoldCount | Yêu Cầu ✅ |
+|------|----------|-------|----------|-----------|-----------|
+| 1 | Tạo Product + Inventory | 0 | 0 | 0 | ✅ Tự động tạo |
+| 2 | Get All | 0 | 0 | 0 | ✅ Join Product |
+| 3 | Get By ID | 0 | 0 | 0 | ✅ Join Product |
+| 4 | Add Stock (+50) | 50 | 0 | 0 | ✅ Tăng Stock |
+| 4b | Add Stock (+30) | 80 | 0 | 0 | ✅ Tăng Stock |
+| 5 | Remove Stock (-20) | 60 | 0 | 0 | ✅ Giảm Stock |
+| 6 | Reservation (+15) | 45 | 15 | 0 | ✅ Giảm + Tăng |
+| 6b | Reservation (+10) | 35 | 25 | 0 | ✅ Giảm + Tăng |
+| 7 | Sold (+10) | 35 | 15 | 10 | ✅ Giảm Reserved |
+| 7b | Sold (+5) | 35 | 10 | 15 | ✅ Tăng SoldCount |
+
+---
+
+## ❌ CÁC TEST LỖI ĐỂ KIỂM TRA VALIDATION
+
+### 1. Add Stock với Product không tồn tại
+```json
+{
+  "product": "000000000000000000000000",
+  "quantity": 10
+}
+```
+**→ Expected:** Error 404 - Product not found
+
+### 2. Remove Stock quá số lượng có sẵn
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 999
+}
+```
+**→ Expected:** Error 400 - Insufficient stock
+
+### 3. Reservation với số lượng âm
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": -5
+}
+```
+**→ Expected:** Error 400 - Invalid quantity
+
+### 4. Sold quá số lượng reserved
+```json
+{
+  "product": "507f1f77bcf86cd799439011",
+  "quantity": 999
+}
+```
+**→ Expected:** Error 400 - Insufficient reserved quantity
+
+---
+
+## 💾 HƯỚNG DẪN IMPORT POSTMAN COLLECTION
+
+Nếu bạn muốn có tất cả request được cấu hình sẵn:
+
+**Bước 1:** Mở Postman
+**Bước 2:** Chọn **File** → **Import**
+**Bước 3:** Chọn file `Postman_Collection.json` trong project
+**Bước 4:** Tất cả endpoint sẽ được import sẵn
+
+---
+
+## 🎯 CHECKLIST TEST HOÀN CHỈNH
+
+- [ ] ✅ Tạo Product → Tự động tạo Inventory
+- [ ] ✅ Get All Inventories (có join Product)
+- [ ] ✅ Get Inventory by ID (có join Product)
+- [ ] ✅ Add Stock lần 1 (50)
+- [ ] ✅ Add Stock lần 2 (+30 = 80)
+- [ ] ✅ Remove Stock (-20 = 60)
+- [ ] ✅ Reservation lần 1 (stock: 60→45, reserved: 0→15)
+- [ ] ✅ Reservation lần 2 (stock: 45→35, reserved: 15→25)
+- [ ] ✅ Sold lần 1 (reserved: 25→15, soldCount: 0→10)
+- [ ] ✅ Sold lần 2 (reserved: 15→10, soldCount: 10→15)
+- [ ] ✅ Kiểm tra lỗi: Remove Stock quá số lượng
+- [ ] ✅ Kiểm tra lỗi: Reservation quá stock
+- [ ] ✅ Kiểm tra lỗi: Sold quá reserved
+
+---
+
+## 📞 GHI CHÚ QUAN TRỌNG
+
+1. **Thứ tự test:** Phải test theo thứ tự từ trên xuống vì test sau phụ thuộc vào trạng thái của test trước
+2. **Lưu ID:** Luôn lưu Product ID và Inventory ID để dùng ở các request tiếp theo
+3. **Content-Type:** Tất cả POST request phải có `Content-Type: application/json`
+4. **Error Response:** Kiểm tra thông báo lỗi để đảm bảo validation hoạt động đúng
 
 #### Biến môi trường Postman:
 - `base_url` = `http://localhost:5000/api`
