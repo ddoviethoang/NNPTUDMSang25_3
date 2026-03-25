@@ -5,18 +5,18 @@ const inventoryController = require('../controllers/inventoryController');
 // Product routes
 router.post('/products', inventoryController.createProduct);
 
-// Inventory routes
+// Stock management routes (MUST be before /:id routes)
+router.post('/inventories/add-stock', inventoryController.addStock);
+router.post('/inventories/remove-stock', inventoryController.removeStock);
+
+// Reservation routes (MUST be before /:id routes)
+router.post('/inventories/reservation', inventoryController.reservation);
+
+// Sold routes (MUST be before /:id routes)
+router.post('/inventories/sold', inventoryController.sold);
+
+// Inventory routes (MUST be after routes with specific paths)
 router.get('/inventories', inventoryController.getAllInventories);
 router.get('/inventories/:id', inventoryController.getInventoryById);
-
-// Stock management routes
-router.post('/add-stock', inventoryController.addStock);
-router.post('/remove-stock', inventoryController.removeStock);
-
-// Reservation routes
-router.post('/reservation', inventoryController.reservation);
-
-// Sold routes
-router.post('/sold', inventoryController.sold);
 
 module.exports = router;

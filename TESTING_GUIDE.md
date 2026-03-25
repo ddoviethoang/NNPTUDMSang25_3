@@ -237,7 +237,7 @@ Product ID: 507f1f77bcf86cd799439011
 
 **📌 Request:**
 - **Method:** `POST`
-- **URL:** `http://localhost:5000/api/inventories/add-stock`
+- **URL:** `http://localhost:5000/api/inventories/add-stock` ✅ (Note: `/inventories/add-stock`)
 - **Content-Type:** `application/json`
 
 **Request Body:**
@@ -303,7 +303,7 @@ Product ID: 507f1f77bcf86cd799439011
 
 **📌 Request:**
 - **Method:** `POST`
-- **URL:** `http://localhost:5000/api/inventories/remove-stock`
+- **URL:** `http://localhost:5000/api/inventories/remove-stock` ✅ (Note: `/inventories/remove-stock`)
 - **Content-Type:** `application/json`
 
 **Request Body:**
@@ -368,7 +368,7 @@ Product ID: 507f1f77bcf86cd799439011
 
 **📌 Request:**
 - **Method:** `POST`
-- **URL:** `http://localhost:5000/api/inventories/reservation`
+- **URL:** `http://localhost:5000/api/inventories/reservation` ✅ (Note: `/inventories/reservation`)
 - **Content-Type:** `application/json`
 
 **Request Body:**
@@ -458,7 +458,7 @@ Product ID: 507f1f77bcf86cd799439011
 
 **📌 Request:**
 - **Method:** `POST`
-- **URL:** `http://localhost:5000/api/inventories/sold`
+- **URL:** `http://localhost:5000/api/inventories/sold` ✅ (Note: `/inventories/sold`)
 - **Content-Type:** `application/json`
 
 **Request Body:**
@@ -775,7 +775,7 @@ Nếu bạn muốn có tất cả request được cấu hình sẵn:
 
 ### 📌 TEST CASE 5: Thêm Kho (Add Stock)
 
-**Endpoint:** `POST /api/add-stock`
+**Endpoint:** `POST /api/inventories/add-stock` ✅
 
 **Request:**
 ```json
@@ -810,7 +810,7 @@ Nếu bạn muốn có tất cả request được cấu hình sẵn:
 
 ### 📌 TEST CASE 6: Thêm Kho Sản Phẩm 2
 
-**Endpoint:** `POST /api/add-stock`
+**Endpoint:** `POST /api/inventories/add-stock` ✅
 
 **Request:**
 ```json
@@ -827,7 +827,7 @@ Nếu bạn muốn có tất cả request được cấu hình sẵn:
 
 ### 📌 TEST CASE 7: Giảm Kho (Remove Stock)
 
-**Endpoint:** `POST /api/remove-stock`
+**Endpoint:** `POST /api/inventories/remove-stock` ✅
 
 **Request:**
 ```json
@@ -856,7 +856,7 @@ Nếu bạn muốn có tất cả request được cấu hình sẵn:
 
 ### 📌 TEST CASE 8: Lỗi - Giảm Kho Vượt Quá Stock
 
-**Endpoint:** `POST /api/remove-stock`
+**Endpoint:** `POST /api/inventories/remove-stock` ✅
 
 **Request:**
 ```json
@@ -878,7 +878,7 @@ Nếu bạn muốn có tất cả request được cấu hình sẵn:
 
 ### 📌 TEST CASE 9: Đặt Hàng (Reservation)
 
-**Endpoint:** `POST /api/reservation`
+**Endpoint:** `POST /api/inventories/reservation` ✅
 
 **Request:**
 ```json
@@ -909,7 +909,7 @@ Nếu bạn muốn có tất cả request được cấu hình sẵn:
 
 ### 📌 TEST CASE 10: Đặt Hàng Lần 2
 
-**Endpoint:** `POST /api/reservation`
+**Endpoint:** `POST /api/inventories/reservation` ✅
 
 **Request:**
 ```json
@@ -940,7 +940,7 @@ Nếu bạn muốn có tất cả request được cấu hình sẵn:
 
 ### 📌 TEST CASE 11: Xác Nhận Bán (Sold)
 
-**Endpoint:** `POST /api/sold`
+**Endpoint:** `POST /api/inventories/sold` ✅
 
 **Request:**
 ```json
@@ -971,7 +971,7 @@ Nếu bạn muốn có tất cả request được cấu hình sẵn:
 
 ### 📌 TEST CASE 12: Xác Nhận Bán Lần 2
 
-**Endpoint:** `POST /api/sold`
+**Endpoint:** `POST /api/inventories/sold` ✅
 
 **Request:**
 ```json
@@ -1024,7 +1024,7 @@ Nếu bạn muốn có tất cả request được cấu hình sẵn:
 
 ### 📌 TEST CASE 14: Lỗi - Product Không Tồn Tại
 
-**Endpoint:** `POST /api/add-stock`
+**Endpoint:** `POST /api/inventories/add-stock` ✅
 
 **Request:**
 ```json
