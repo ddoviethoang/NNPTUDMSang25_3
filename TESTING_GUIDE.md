@@ -115,26 +115,30 @@ Product ID: 507f1f77bcf86cd799439011
   "success": true,
   "data": [
     {
-      "_id": "507f1f77bcf86cd799439012",
+      "_id": "69c339625d0149238c34535f",
       "product": {
-        "_id": "507f1f77bcf86cd799439011",
+        "_id": "69c339625d0149238c34535d",
         "name": "Laptop Dell XPS 13",
-        "price": 999.99
+        "description": "High performance laptop",
+        "price": 999.99,
+        "category": "Electronics",
+        "sku": "SKU-LAPTOP-DELL-XPS-13-1774401890255"
       },
       "stock": 0,
       "reserved": 0,
       "soldCount": 0,
-      "createdAt": "2024-03-25T10:30:01Z"
+      "createdAt": "2026-03-25T01:24:50.270Z"
     }
   ]
 }
 ```
 
 **✅ KIỂM TRA:**
-- `product._id` = Product ID vừa tạo
-- `stock` = 0 (ban đầu)
-- `reserved` = 0 (ban đầu)
-- `soldCount` = 0 (ban đầu)
+- ✅ `product._id` = Product ID vừa tạo
+- ✅ `stock` = 0 (ban đầu)
+- ✅ `reserved` = 0 (ban đầu)
+- ✅ `soldCount` = 0 (ban đầu)
+- ✅ Product có `sku` (tự động generate)
 
 **💾 SAVE Inventory ID:** `507f1f77bcf86cd799439012`
 
@@ -154,28 +158,35 @@ Product ID: 507f1f77bcf86cd799439011
   "success": true,
   "data": [
     {
-      "_id": "507f1f77bcf86cd799439012",
+      "_id": "69c339625d0149238c34535f",
       "product": {
-        "_id": "507f1f77bcf86cd799439011",
+        "_id": "69c339625d0149238c34535d",
         "name": "Laptop Dell XPS 13",
         "description": "High performance laptop",
         "price": 999.99,
-        "category": "Electronics"
+        "category": "Electronics",
+        "sku": "SKU-LAPTOP-DELL-XPS-13-1774401890255",
+        "createdAt": "2026-03-25T01:24:50.255Z",
+        "updatedAt": "2026-03-25T01:24:50.255Z",
+        "__v": 0
       },
       "stock": 0,
       "reserved": 0,
       "soldCount": 0,
-      "createdAt": "2024-03-25T10:30:01Z",
-      "updatedAt": "2024-03-25T10:30:01Z"
+      "createdAt": "2026-03-25T01:24:50.270Z",
+      "updatedAt": "2026-03-25T01:24:50.270Z",
+      "__v": 0
     }
   ]
 }
 ```
 
 **✅ KIỂM TRA:**
-- Danh sách inventories được trả về
-- Mỗi inventory có **product object** được join
-- Các trường `stock`, `reserved`, `soldCount` có giá trị
+- ✅ Danh sách inventories được trả về
+- ✅ Mỗi inventory có **product object** được join đầy đủ thông tin
+- ✅ Các trường `stock`, `reserved`, `soldCount` có giá trị đúng
+- ✅ Product có thêm `sku` (auto-generate) và `__v` (Mongoose version)
+- ✅ Timestamps là ISO 8601 format (bình thường)
 
 ---
 
@@ -192,26 +203,31 @@ Product ID: 507f1f77bcf86cd799439011
 {
   "success": true,
   "data": {
-    "_id": "507f1f77bcf86cd799439012",
+    "_id": "69c339625d0149238c34535f",
     "product": {
-      "_id": "507f1f77bcf86cd799439011",
+      "_id": "69c339625d0149238c34535d",
       "name": "Laptop Dell XPS 13",
       "description": "High performance laptop",
       "price": 999.99,
-      "category": "Electronics"
+      "category": "Electronics",
+      "sku": "SKU-LAPTOP-DELL-XPS-13-1774401890255",
+      "createdAt": "2026-03-25T01:24:50.255Z",
+      "updatedAt": "2026-03-25T01:24:50.255Z",
+      "__v": 0
     },
     "stock": 0,
     "reserved": 0,
     "soldCount": 0,
-    "createdAt": "2024-03-25T10:30:01Z",
-    "updatedAt": "2024-03-25T10:30:01Z"
+    "createdAt": "2026-03-25T01:24:50.270Z",
+    "updatedAt": "2026-03-25T01:24:50.270Z",
+    "__v": 0
   }
 }
 ```
 
 **✅ KIỂM TRA:**
-- Lấy được inventory theo ID
-- Product được join đầy đủ thông tin
+- ✅ Lấy được inventory theo ID
+- ✅ Product được join đầy đủ thông tin (có sku, timestamps)
 
 ---
 
