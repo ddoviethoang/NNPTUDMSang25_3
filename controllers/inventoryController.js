@@ -257,12 +257,12 @@ exports.sold = async (req, res) => {
 // Create product and auto-create inventory
 exports.createProduct = async (req, res) => {
   try {
-    const { name, description, price, sku } = req.body;
+    const { name, description, price, category, sku } = req.body;
 
-    if (!name || !price || !sku) {
+    if (!name || !price) {
       return res.status(400).json({
         success: false,
-        message: 'Name, price, and SKU are required'
+        message: 'Name and price are required'
       });
     }
 
@@ -271,6 +271,7 @@ exports.createProduct = async (req, res) => {
       name,
       description,
       price,
+      category,
       sku
     });
 
